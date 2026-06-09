@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 九州親子九天八夜自駕手冊</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2B6CB0;
+            --secondary-color: #4299E1;
+            --accent-color: #E53E3E;
+            --bg-color: #F7FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 70px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1A365D 0%, #2B6CB0 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 頂部天數切換按鈕區 */
+        .day-selector {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 5px 0 15px 0;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar {
+            display: none;
+        }
+        .day-btn {
+            background-color: #E2E8F0;
+            color: var(--text-main);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .day-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* 頁面區塊控制 */
+        .page-content {
+            display: none;
+        }
+        .page-content.active {
+            display: block;
+        }
+
+        /* 行程時間軸樣式 */
+        .timeline {
+            position: relative;
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #CBD5E0;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-marker {
+            position: absolute;
+            left: -20px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            border: 2px white solid;
+        }
+        .timeline-time {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        .timeline-card {
+            background-color: var(--card-bg);
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .timeline-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        /* 導航地圖按鈕 */
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: #EBF8FF;
+            color: #2B6CB0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            margin-top: 8px;
+            font-weight: 500;
+            border: 1px solid #BEE3F8;
+        }
+        .map-btn .material-icons {
+            font-size: 1rem;
+        }
+
+        /* 卡片式清單 */
+        .info-card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+        .info-card h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #E2E8F0;
+            padding-bottom: 5px;
+        }
+        .info-list {
+            list-style: none;
+        }
+        .info-list li {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .info-list .material-icons {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            margin-top: 2px;
+        }
+
+        /* 注意事項標籤 */
+        .alert-badge {
+            display: inline-block;
+            background-color: #FFF5F5;
+            color: var(--accent-color);
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+            margin-top: 4px;
+            border: 1px solid #FED7D7;
+        }
+
+        /* 底部導航列 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FFFFFF;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.7rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+        }
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        .nav-item .material-icons {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        /* 表格樣式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #E2E8F0;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #EDF2F7;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>2026 九州親子自駕九天八夜</h1>
+        <p>4大4小 • 2台 ROOMY • 完美回憶之旅</p>
+    </header>
+
+    <div class="container">
+        
+        <div id="section-itinerary" class="page-content active">
+            <div class="day-selector">
+                <button class="day-btn active" onclick="switchDay(1)">D1 6/27</button>
+                <button class="day-btn" onclick="switchDay(2)">D2 6/28</button>
+                <button class="day-btn" onclick="switchDay(3)">D3 6/29</button>
+                <button class="day-btn" onclick="switchDay(4)">D4 6/30</button>
+                <button class="day-btn" onclick="switchDay(5)">D5 7/1</button>
+                <button class="day-btn" onclick="switchDay(6)">D6 7/2</button>
+                <button class="day-btn" onclick="switchDay(7)">D7 7/3</button>
+                <button class="day-btn" onclick="switchDay(8)">D8 7/4</button>
+                <button class="day-btn" onclick="switchDay(9)">D9 7/5</button>
+            </div>
+
+            <div id="day-1" class="day-section">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">12:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">✈️ 台北(TPE) 出發</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">搭乘 亞洲航空 AK1510 起飛</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">15:20</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🛬 抵達福岡空港 (FUK)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">辦理入境後，至 A3 出口搭乘 UBER 前往酒店（預估車資 4,400 日圓）。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">17:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🏨 飯店辦理入住</div>
+                            <p style="font-size:0.85rem; font-weight:500;">福岡天神南金特薩飯店</p>
+                            <a href="https://maps.google.com/?q=Quintessa+Hotel+Fukuoka+Tenjin+Minami" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">18:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍖 晚餐：博多燒肉之夜</div>
+                            <div class="alert-badge">⚠️ 備忘：已於 5/23 提前預約</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-2" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">09:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🐬 海之中道海洋世界 (水族館)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">準時入園！必看海豚秀與海獅表演。</p>
+                            <div class="alert-badge">🎟️ 備忘：線上已購妥餵食體驗券</div>
+                            <a href="https://maps.google.com/?q=Marine+World+Uminonakamichi" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">13:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍔 午餐與下午放電</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">館內用午餐。下午移步至海之中道海濱公園超大溜滑梯放電。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">19:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🔥 晚餐：Nikuichi (肉いち) 燒肉</div>
+                            <div class="alert-badge">⚠️ 備忘：5/24 務必提前搶訂預約</div>
+                            <a href="https://maps.google.com/?q=Nikuichi+Yakuin" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-3" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">08:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🚗 領取租車（自駕開始）</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">出發前往租車行，領取兩台 ROOMY 小車。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">10:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🌊 糸島自駕絕景</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">走訪 Keya Beach、二見浦白色鳥居、品嚐海鹽布丁。</p>
+                            <a href="https://maps.google.com/?q=Sakurai+Futamigaura+Couples+Rock" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">12:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🦪 午餐：白浜屋 牡蠣小屋</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">體驗現烤鮮美海鮮料理！</p>
+                            <a href="https://maps.google.com/?q=Shirahamaya+Itoshima" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">16:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🛍️ 天神購物中心</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">UNIQLO 天神店買限定明太子上衣。6 樓 Seria 買孩子愛的泡澡球！</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">18:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍱 晚餐：京から鰻 赤坂店</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">美味鰻魚飯（備案：一蘭拉麵總本店）。</p>
+                            <a href="https://maps.google.com/?q=Kyokaraunagi+Akasaka" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-4" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">10:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🐰 Torius ふれあい動物園</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">超親近互動型動物園，讓孩子近距離餵食。</p>
+                            <a href="https://maps.google.com/?q=Torius+Petting+Zoo" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">12:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🛒 午餐：AEON 八幡東店</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">美食街方便各取所需，順便補給育兒日用品。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">14:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🦖 北九州市立自然史・歷史博物館</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">超擬真巨大恐龍化石，孩子們絕對會驚呼連連！</p>
+                            <a href="https://maps.google.com/?q=Kitakyushu+Museum+of+Natural+History" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">16:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🏯 散步：小倉城 / 門司港懷舊</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">彈性二選一，享受北九州午後微風。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">19:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">♨️ 抵達別府辦理入住</div>
+                            <p style="font-size:0.85rem; font-weight:500;">Beppu 別府司住宿</p>
+                            <a href="https://maps.google.com/?q=375-40+Minamitateishi,+Beppu" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-5" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">06:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🦁 九州自然動物園 (African Safari)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">提早早起出發！自駕開車入園，近距離觀察猛獸與草食動物。</p>
+                            <a href="https://maps.google.com/?q=African+Safari+Oita" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">12:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🌾 由布院小鎮漫步</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">漫步湯之坪街道、童話花卉村與絕美金鱗湖。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">13:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍲 午餐：由布まぶし 心 (金鱗湖店)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">必吃經典釜飯三吃！</p>
+                            <a href="https://maps.google.com/?q=Yufu+Mabushi+Shin+Kinrinko" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-6" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">09:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🐟 大分「海之卵」水族館</div>
+                            <div class="alert-badge">🎟️ 6/1 KKday 訂票。記得幫小孩多帶一套衣服防玩水</div>
+                            <a href="https://maps.google.com/?q=Umitamago+Aquarium" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">15:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍦 みどり工場直売所 (Midori)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">品嚐超濃郁在地鮮奶冰淇淋點心。</p>
+                            <a href="https://maps.google.com/?q=Midori+Milk+Factory+Direct+Sale" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">18:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🏡 抵達高千穗入住</div>
+                            <p style="font-size:0.85rem; font-weight:500;">高千穗日向之宿 (Takachiho Himuka no Yado)</p>
+                            <a href="https://maps.google.com/?q=Takachiho+Himuka+no+Yado" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-7" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">10:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🛶 高千穗峽谷划船體驗</div>
+                            <div class="alert-badge">🔥 關鍵：6/19 07:55(台時) 準時搶船票</div>
+                            <a href="https://maps.google.com/?q=Takachiho+Gorge" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">12:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍜 午餐：千穗之家 流水麵</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">好玩又好吃的竹管流水麵體驗！</p>
+                            <a href="https://maps.google.com/?q=Chiho+no+Ie+Takachiho" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">14:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🌋 阿蘇火山 & 草千里</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">壯麗風景、草千里騎馬體驗。</p>
+                            <a href="https://maps.google.com/?q=Kusasenri" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">18:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🍔 晚餐推薦：Joyfull 家庭餐廳 (大津店)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">親子友善首選，座位寬敞、兒童餐豐富。</p>
+                            <div class="alert-badge">🚗 21:00 前需於大津/市區辦理還車</div>
+                            <a href="https://maps.google.com/?q=Joyfull+Ozu+Kumamoto" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-8" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">10:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🏯 熊本城 & 城彩苑</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">參觀壯觀天守閣，櫻之小路老街品嚐在地美食點心。</p>
+                            <a href="https://maps.google.com/?q=Kumamoto+Castle" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">15:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🧸 熊本市區逛街 & 部長辦公室</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">下通商店街散策，找超萌的熊本熊部長打卡拍照！</p>
+                            <a href="https://maps.google.com/?q=Kumamon+Square" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">18:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🐷 晚餐推薦：勝烈亭 炸豬排 (新市街店)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">熊本第一名必吃炸豬排，白飯高麗菜無限續！</p>
+                            <a href="https://maps.google.com/?q=Katsuretsutei+Shinshigai" target="_blank" class="map-btn"><span class="material-icons">map</span>地圖導航</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="day-9" class="day-section" style="display:none;">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">11:00</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">🏬 抵達熊本機場 (KMJ)</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">新航廈做最後的伴手禮免稅品大採購。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-time">13:30</div>
+                        <div class="timeline-card">
+                            <div class="timeline-title">✈️ 平安歸途</div>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">搭乘 中華航空 CI199 飛往 高雄(KHH)，結束快樂假期。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="section-hotel" class="page-content">
+            <div class="info-card">
+                <h3>D1 - D3 福岡住宿</h3>
+                <p><strong>福岡天神南金特薩飯店</strong></p>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:5px;">地址：1 Chome-18-3, Shirogane, Chuo Ward, Fukuoka</p>
+                <p style="font-size:0.85rem; color:var(--text-muted);">電話：+81-92-707-1691</p>
+                <a href="https://maps.google.com/?q=Quintessa+Hotel+Fukuoka+Tenjin+Minami" target="_blank" class="map-btn"><span class="material-icons">map</span>導航至飯店</a>
+            </div>
+            <div class="info-card">
+                <h3>D4 - D5 別府住宿</h3>
+                <p><strong>Beppu 別府司住宿 (Tsukasa Stay)</strong></p>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:5px;">地址：375-40 Minamitateishi, Beppu, Oita</p>
+                <a href="https://maps.google.com/?q=375-40+Minamitateishi,+Beppu" target="_blank" class="map-btn"><span class="material-icons">map</span>導航至飯店</a>
+            </div>
+            <div class="info-card">
+                <h3>D6 高千穗住宿</h3>
+                <p><strong>高千穗日向之宿 (Himuka no Yado)</strong></p>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:5px;">地址：大字三田井 3231-1, 高千穗町</p>
+                <a href="https://maps.google.com/?q=Takachiho+Himuka+no+Yado" target="_blank" class="map-btn"><span class="material-icons">map</span>導航至飯店</a>
+            </div>
+            <div class="info-card">
+                <h3>D7 - D8 熊本住宿</h3>
+                <p><strong>大津熊本機場光芒飯店 (含早餐)</strong></p>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:5px;">地址：736-1 Muro, Kikuchi District, Ozu</p>
+                <p style="font-size:0.85rem; color:var(--text-muted);">電話：+81-96-294-2300</p>
+                <a href="https://maps.google.com/?q=Candeo+Hotels+Ozu+Kumamoto+Airport" target="_blank" class="map-btn"><span class="material-icons">map</span>導航至飯店</a>
+            </div>
+        </div>
+
+        <div id="section-packing" class="page-content">
+            <div class="info-card">
+                <h3>📂 自駕必備證件</h3>
+                <ul class="info-list">
+                    <li><span class="material-icons">check_circle</span>台灣駕照正本 (極重要！)</li>
+                    <li><span class="material-icons">check_circle</span>日文譯本正本 (監理所申請)</li>
+                    <li><span class="material-icons">check_circle</span>全體同行者護照</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>👼 親子放電必備</h3>
+                <ul class="info-list">
+                    <li><span class="material-icons">child_care</span>輕便摺疊推車、多功能防蚊液</li>
+                    <li><span class="material-icons">check_circle</span>小外套、D6 水族館玩水多備一套換洗衣物</li>
+                    <li><span class="material-icons">check_circle</span>防曬遮陽帽、輕便防雨雨具</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>⏰ 重要搶票/備忘時程</h3>
+                <table>
+                    <tr><th>解鎖日期</th><th>任務項目</th></tr>
+                    <tr><td>5/23</td><td>預約 D1 博多車站燒肉餐廳</td></tr>
+                    <tr><td>5/24</td><td>提前預約 D2 Nikuichi (肉いち) 燒肉</td></tr>
+                    <tr><td>5/30</td><td>預訂出發日高鐵車票</td></tr>
+                    <tr><td>6/1</td><td>線上訂大分海之卵水族館 QR Code (KKday)</td></tr>
+                    <tr><td>6/19 07:55</td><td><b>關鍵搶票！</b>高千穗峽划船船票預約</td></tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('itinerary', this)">
+            <span class="material-icons">event</span>每日行程
+        </button>
+        <button class="nav-item" onclick="switchTab('hotel', this)">
+            <span class="material-icons">hotel</span>住宿地址
+        </button>
+        <button class="nav-item" onclick="switchTab('packing', this)">
+            <span class="material-icons">card_travel</span>行李備忘
+        </button>
+    </nav>
+
+    <script>
+        // 切換分頁邏輯 (行程 / 住宿 / 行李)
+        function switchTab(sectionId, element) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('section-' + sectionId).classList.add('active');
+            element.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // 切換天數行程邏輯
+        function switchDay(dayNum) {
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.day-section').forEach(sec => sec.style.display = 'none');
+            
+            event.target.classList.add('active');
+            document.getElementById('day-' + dayNum).style.display = 'block';
+        }
+    </script>
+</body>
+</html>
